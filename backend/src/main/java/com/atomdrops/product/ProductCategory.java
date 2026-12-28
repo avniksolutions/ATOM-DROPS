@@ -1,0 +1,5 @@
+package com.atomdrops.product;
+
+public enum ProductCategory {
+    SMARTPHONES, LAPTOPS, TABLETS, CAMERAS, GAMING, ELECTRONICS, HOME_APPLIANCES, FURNITURE, MOTORCYCLES, OTHER
+}

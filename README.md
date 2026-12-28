@@ -39,6 +39,8 @@ report/     Project report
 | `GOOGLE_CLIENT_ID` | Google sign-in (free); leave empty to hide it |
 | `CORS_ORIGINS` | Frontend URL(s), comma separated |
 | `COOKIE_SECURE` | `true` on HTTPS |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Product photos (free plan). Without them photos go to `backend/uploads`, which Render does not keep |
+| `DEMO_DATA` | `true` adds demo shops and products when the catalogue is empty |
 
 ### Google sign-in setup (free)
 
@@ -47,3 +49,12 @@ report/     Project report
 3. *Credentials → Create credentials → OAuth client ID → Web application*.
    Authorized JavaScript origins: `http://localhost:5173` (and the Vercel URL later).
 4. Copy the Client ID and start the backend with `GOOGLE_CLIENT_ID=<client id>`.
+
+## Tests
+
+Backend tests use their own local database, never the one in `backend/.env`:
+
+```
+createdb -h localhost -U postgres -O atomdrops atomdrops_test   # once
+cd backend && ./mvnw test
+```

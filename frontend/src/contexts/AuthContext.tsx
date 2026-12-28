@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { api, refreshSession, setAccessToken, setUserChangeHandler } from '../api/client';
 import type { AuthResponse, GoogleExtra, RegisterData, User } from '../types/auth';
 
@@ -19,6 +20,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     setUserChangeHandler(setUser);
@@ -28,10 +30,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const accept = useCallback((data: AuthResponse) => {
+    queryClient.clear(); // never show one account's cached data to the next
     setAccessToken(data.accessToken);
     setUser(data.user);
     return data.user;
-  }, []);
+  }, [queryClient]);
 
   const login = useCallback(
     async (email: string, password: string, rememberMe: boolean) =>
@@ -62,8 +65,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setAccessToken(null);
       setUser(null);
+      queryClient.clear();
     }
-  }, []);
+  }, [queryClient]);
 
   const reload = useCallback(async () => {
     try {

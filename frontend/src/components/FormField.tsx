@@ -23,13 +23,13 @@ export function Field({ label, error, hint, children, htmlFor }: FieldProps) {
   );
 }
 
-export function TextInput({ invalid, ...props }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
-  return <input {...props} className={`${inputBase} text-slate-800 ${invalid ? 'border-red-400' : 'border-slate-200'}`} />;
+export function TextInput({ invalid, className = '', ...props }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
+  return <input {...props} className={`${inputBase} text-slate-800 ${invalid ? 'border-red-400' : 'border-slate-200'} ${className}`} />;
 }
 
-export function SelectInput({ invalid, children, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+export function SelectInput({ invalid, children, className = '', ...props }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
   return (
-    <select {...props} className={`${inputBase} ${invalid ? 'border-red-400' : 'border-slate-200'} ${props.value ? 'text-slate-800' : 'text-slate-400'}`}>
+    <select {...props} className={`${inputBase} ${invalid ? 'border-red-400' : 'border-slate-200'} ${props.value ? 'text-slate-800' : 'text-slate-400'} ${className}`}>
       {children}
     </select>
   );

@@ -4,7 +4,18 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Jwt jwt, Cookie cookie, Cors cors, Google google, Admin admin) {
+public record AppProperties(Jwt jwt, Cookie cookie, Cors cors, Google google, Admin admin,
+                            Cloudinary cloudinary, String uploadsDir, boolean demoData) {
+
+    public record Cloudinary(String cloudName, String apiKey, String apiSecret) {
+        public boolean enabled() {
+            return !blank(cloudName) && !blank(apiKey) && !blank(apiSecret);
+        }
+
+        private static boolean blank(String s) {
+            return s == null || s.isBlank();
+        }
+    }
 
     public record Jwt(String secret, int accessMinutes, int refreshDaysRemember, int refreshDaysSession) {}
 

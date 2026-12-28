@@ -4,9 +4,11 @@ import {
   ShoppingBag, TrendingUp, Users, Wrench, Zap,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { marketApi } from '../api/products';
 import { useLang } from '../contexts/LanguageContext';
 import type { TranslationKey } from '../i18n/translations';
-import { featuredProducts, repairCategories } from '../data/sampleData';
+import { repairCategories } from '../data/sampleData';
 import ProductCard from '../components/ProductCard';
 import hero from '../assets/hero.png';
 
@@ -120,6 +122,7 @@ function Lifecycle() {
 
 function Marketplace() {
   const { t } = useLang();
+  const { data, isLoading } = useQuery({ queryKey: ['products', 'featured'], queryFn: () => marketApi.search({ size: 8 }) });
   return (
     <section className="max-w-7xl mx-auto px-4 py-16">
       <div className="flex items-end justify-between gap-4">
@@ -129,8 +132,12 @@ function Marketplace() {
         </Link>
       </div>
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {featuredProducts.map((p) => <ProductCard key={p.id} product={p} />)}
+        {isLoading && Array.from({ length: 4 }, (_, i) => <div key={i} className="h-72 rounded-2xl bg-slate-100 animate-pulse" />)}
+        {data?.items.map((p) => <ProductCard key={p.id} product={p} />)}
       </div>
+      {!isLoading && !data?.items.length && (
+        <p className="rounded-2xl border border-dashed border-slate-200 bg-white py-12 text-center text-slate-500">{t('mp.empty')}</p>
+      )}
       <div className="mt-8 text-center">
         <Link to="/marketplace" className="btn-primary">{t('market.viewAll')} <ArrowRight size={15} /></Link>
       </div>

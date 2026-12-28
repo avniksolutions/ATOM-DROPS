@@ -11,6 +11,12 @@ import ComingSoonPage from './pages/ComingSoonPage';
 import LoginPage from './pages/auth/LoginPage';
 import SignupPage from './pages/auth/SignupPage';
 import AccountStatusPage from './pages/auth/AccountStatusPage';
+import SellerLayout from './components/SellerLayout';
+import MarketplacePage from './pages/MarketplacePage';
+import ProductDetailPage from './pages/ProductDetailPage';
+import SellerDashboardPage from './pages/seller/SellerDashboardPage';
+import SellerProductsPage from './pages/seller/SellerProductsPage';
+import ProductFormPage from './pages/seller/ProductFormPage';
 import DashboardHomePage from './pages/dashboard/DashboardHomePage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
@@ -39,6 +45,10 @@ function PublicLayout({ children }: { children: ReactNode }) {
   );
 }
 
+function SellerPage({ children }: { children: ReactNode }) {
+  return <ProtectedRoute roles={['SELLER']}><SellerLayout>{children}</SellerLayout></ProtectedRoute>;
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -48,14 +58,22 @@ export default function App() {
             <ScrollManager />
             <Routes>
               <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+              <Route path="/marketplace" element={<PublicLayout><MarketplacePage /></PublicLayout>} />
+              <Route path="/product/:id" element={<PublicLayout><ProductDetailPage /></PublicLayout>} />
 
               {/* Auth */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/account/status" element={<PublicLayout><AccountStatusPage /></PublicLayout>} />
 
+              {/* Seller */}
+              <Route path="/dashboard/seller" element={<SellerPage><SellerDashboardPage /></SellerPage>} />
+              <Route path="/dashboard/seller/products" element={<SellerPage><SellerProductsPage /></SellerPage>} />
+              <Route path="/dashboard/seller/products/new" element={<SellerPage><ProductFormPage /></SellerPage>} />
+              <Route path="/dashboard/seller/products/:id/edit" element={<SellerPage><ProductFormPage /></SellerPage>} />
+
               {/* Role dashboards (full versions come in later phases) */}
-              {(['CUSTOMER', 'SELLER', 'REPAIRER'] as const).map((role) => (
+              {(['CUSTOMER', 'REPAIRER'] as const).map((role) => (
                 <Route
                   key={role}
                   path={`/dashboard/${role.toLowerCase()}`}
