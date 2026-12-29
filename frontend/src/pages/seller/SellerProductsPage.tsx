@@ -67,8 +67,9 @@ export default function SellerProductsPage() {
                 </div>
                 <StockEditor product={p} onSave={(n) => action.mutate(() => sellerApi.setStock(p.id, n))} />
                 <span className={`badge ${p.status === 'PUBLISHED' ? 'badge-success' : 'badge-warning'}`}>{t(`ps.${p.status}`)}</span>
+                {p.hidden && <span className="badge badge-error">{t('ac.hiddenByAdmin')}</span>}
                 <div className="flex gap-1">
-                  {p.status === 'PUBLISHED' && <Link to={`/product/${p.id}`} className={iconBtn} title={t('sp.view')} aria-label={t('sp.view')}><ExternalLink size={16} /></Link>}
+                  {p.status === 'PUBLISHED' && !p.hidden && <Link to={`/product/${p.id}`} className={iconBtn} title={t('sp.view')} aria-label={t('sp.view')}><ExternalLink size={16} /></Link>}
                   <button
                     className={iconBtn}
                     disabled={action.isPending}

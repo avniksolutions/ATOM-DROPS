@@ -74,19 +74,19 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public CheckoutDto getCheckout(Long customerId, UUID checkoutId) {
-        List<Order> found = orders.findByCheckoutIdAndCustomerIdOrderById(checkoutId, customerId);
+        List<Order> found = orders.findByCheckoutIdAndCustomerIdAndHiddenFalseOrderById(checkoutId, customerId);
         if (found.isEmpty()) throw notFound();
         return CheckoutDto.from(found);
     }
 
     @Transactional(readOnly = true)
     public List<OrderDto> forCustomer(Long customerId) {
-        return orders.findByCustomerIdOrderByCreatedAtDescIdDesc(customerId).stream().map(OrderDto::from).toList();
+        return orders.findByCustomerIdAndHiddenFalseOrderByCreatedAtDescIdDesc(customerId).stream().map(OrderDto::from).toList();
     }
 
     @Transactional(readOnly = true)
     public List<OrderDto> forShop(Long tenantId) {
-        return orders.findByTenantIdOrderByCreatedAtDescIdDesc(tenantId).stream().map(OrderDto::from).toList();
+        return orders.findByTenantIdAndHiddenFalseOrderByCreatedAtDescIdDesc(tenantId).stream().map(OrderDto::from).toList();
     }
 
     /** A customer can cancel only until the shop confirms the order. */

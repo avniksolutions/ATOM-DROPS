@@ -54,6 +54,10 @@ public class Order {
 
     private String note;
 
+    /** Set by an admin through the admin panel; never by the owner. */
+    @Column(nullable = false)
+    private boolean hidden;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     @OrderBy("id")
     private List<OrderItem> items = new ArrayList<>();

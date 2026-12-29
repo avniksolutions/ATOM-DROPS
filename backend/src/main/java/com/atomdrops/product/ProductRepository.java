@@ -39,7 +39,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     @Query("""
             select p.category as category, count(p) as count from Product p
-            where p.status = com.atomdrops.product.ProductStatus.PUBLISHED and p.stock > 0
+            where p.status = com.atomdrops.product.ProductStatus.PUBLISHED and p.stock > 0 and p.hidden = false
               and exists (select 1 from User u where u.tenantId = p.tenant.id
                           and u.role = com.atomdrops.user.Role.SELLER and u.status = com.atomdrops.user.UserStatus.ACTIVE)
             group by p.category""")

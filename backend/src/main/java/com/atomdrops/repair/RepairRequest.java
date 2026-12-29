@@ -56,6 +56,10 @@ public class RepairRequest {
 
     private Long price;
 
+    /** Set by an admin through the admin panel; never by the owner. */
+    @Column(nullable = false)
+    private boolean hidden;
+
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL)
     @OrderBy("id")
     private List<RepairImage> images = new ArrayList<>();

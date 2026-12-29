@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ban, Check, Clock, Globe, Loader2, LogOut, RotateCcw, Search, ShieldCheck, ShoppingBag, Store, Wrench, X, type LucideIcon } from 'lucide-react';
+import { Ban, Check, Clock, Globe, Loader2, LogOut, RotateCcw, Search, ShieldCheck, ShoppingBag, Store, Trash2, Wrench, X, type LucideIcon } from 'lucide-react';
+import ActionBtn from './ActionBtn';
+import AdminContent, { type ContentType } from './AdminContent';
+import ConfirmDialog from '../../components/ConfirmDialog';
 import Logo from '../../components/Logo';
 import { api, errorInfo } from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
@@ -9,6 +12,7 @@ import { useLang } from '../../contexts/LanguageContext';
 import type { Role, User, UserStatus } from '../../types/auth';
 
 interface Stats { pending: number; customers: number; sellers: number; repairers: number; suspended: number; total: number }
+const sections = ['USERS', 'PRODUCTS', 'ORDERS', 'REPAIRS'] as const;
 type Action = { user: User; status: UserStatus };
 
 const statusBadge: Record<UserStatus, string> = {
@@ -25,6 +29,8 @@ export default function AdminDashboardPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
+  const [section, setSection] = useState<'USERS' | ContentType>('USERS');
+  const [removing, setRemoving] = useState<User | null>(null);
   const [tab, setTab] = useState<'pending' | 'all'>('pending');
   const [role, setRole] = useState<Role | ''>('');
   const [status, setStatus] = useState<UserStatus | ''>('');
@@ -51,6 +57,16 @@ export default function AdminDashboardPage() {
       qc.invalidateQueries({ queryKey: ['admin'] });
     },
     onError: (err) => setActionError(errorInfo(err).message),
+  });
+
+  const remove = useMutation({
+    mutationFn: (u: User) => api.delete(`/admin/users/${u.id}`),
+    onMutate: () => setActionError(null),
+    onError: (err) => setActionError(errorInfo(err).message),
+    onSettled: () => {
+      setRemoving(null);
+      return qc.invalidateQueries({ queryKey: ['admin'] });
+    },
   });
 
   // Reject and suspend need a reason; approve and reactivate run at once.
@@ -104,7 +120,15 @@ export default function AdminDashboardPage() {
           ))}
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-100">
+        <nav className="flex gap-2 overflow-x-auto pb-1">
+          {sections.map((k) => (
+            <button key={k} aria-pressed={section === k} onClick={() => setSection(k)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm border ${section === k ? 'bg-blue-brand border-blue-brand text-white font-semibold' : 'bg-white border-slate-200 text-slate-600 hover:border-blue-brand'}`}>
+              {t(`ac.${k}`)}
+            </button>
+          ))}
+        </nav>
+
+        {section !== 'USERS' ? <AdminContent key={section} type={section} /> : <div className="bg-white rounded-2xl border border-slate-100">
           <div className="flex flex-wrap items-center gap-3 p-4 border-b border-slate-100">
             <div className="inline-flex rounded-[10px] bg-bg-soft p-1">
               {(['pending', 'all'] as const).map((k) => (
@@ -183,6 +207,7 @@ export default function AdminDashboardPage() {
                         {(u.status === 'SUSPENDED' || u.status === 'REJECTED') && (
                           <ActionBtn icon={RotateCcw} label={t('admin.reactivate')} tone="blue" onClick={() => act(u, 'ACTIVE')} disabled={change.isPending} />
                         )}
+                        <ActionBtn icon={Trash2} label={t('ac.remove')} tone="red" onClick={() => setRemoving(u)} disabled={change.isPending || remove.isPending} />
                       </div>
                     </td>
                   </tr>
@@ -190,8 +215,13 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </div>}
       </main>
+
+      {removing && (
+        <ConfirmDialog title={t('ac.removeUserTitle')} body={`${removing.businessName ?? removing.fullName} (${removing.email}). ${t(`ac.removeUser.${removing.role === 'SELLER' ? 'SELLER' : removing.role === 'REPAIRER' ? 'REPAIRER' : 'CUSTOMER'}`)}`}
+          action={t('ac.remove')} keep={t('admin.cancel')} busy={remove.isPending} onConfirm={() => remove.mutate(removing)} onClose={() => setRemoving(null)} />
+      )}
 
       {confirm && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 grid place-items-center px-4" role="dialog" aria-modal="true">
@@ -219,18 +249,5 @@ export default function AdminDashboardPage() {
         </div>
       )}
     </div>
-  );
-}
-
-function ActionBtn({ icon: Icon, label, tone, onClick, disabled }: { icon: LucideIcon; label: string; tone: 'green' | 'red' | 'blue'; onClick: () => void; disabled?: boolean }) {
-  const tones = {
-    green: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
-    red: 'bg-red-50 text-red-600 hover:bg-red-100',
-    blue: 'bg-blue-50 text-blue-brand hover:bg-blue-100',
-  };
-  return (
-    <button onClick={onClick} disabled={disabled} className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${tones[tone]}`}>
-      <Icon size={14} /> {label}
-    </button>
   );
 }

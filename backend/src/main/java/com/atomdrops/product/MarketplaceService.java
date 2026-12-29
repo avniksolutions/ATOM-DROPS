@@ -106,7 +106,7 @@ public class MarketplaceService {
         };
     }
 
-    /** Published by a shop whose owner is still active: suspending a seller hides all of their products. */
+    /** Published, not hidden by an admin, and from a shop whose owner is still active: suspending a seller hides all of their products. */
     private static Predicate published(Root<Product> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
         Subquery<Long> owner = query.subquery(Long.class);
         Root<User> u = owner.from(User.class);
@@ -114,7 +114,7 @@ public class MarketplaceService {
                 cb.equal(u.get("tenantId"), root.get("tenant").get("id")),
                 cb.equal(u.get("role"), Role.SELLER),
                 cb.equal(u.get("status"), UserStatus.ACTIVE));
-        return cb.and(cb.equal(root.get("status"), ProductStatus.PUBLISHED), cb.exists(owner));
+        return cb.and(cb.equal(root.get("status"), ProductStatus.PUBLISHED), cb.isFalse(root.get("hidden")), cb.exists(owner));
     }
 
     /** "50%" must search for a percent sign, not act as a wildcard. */

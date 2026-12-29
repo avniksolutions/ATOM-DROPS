@@ -79,7 +79,7 @@ public class RepairService {
     @Transactional(readOnly = true)
     public List<RepairDto> forCustomer(Long customerId) {
         Map<Long, User> shops = activeShops();
-        return repairs.findByCustomerIdOrderByCreatedAtDescIdDesc(customerId).stream().map(r -> RepairDto.forCustomer(r, shops)).toList();
+        return repairs.findByCustomerIdAndHiddenFalseOrderByCreatedAtDescIdDesc(customerId).stream().map(r -> RepairDto.forCustomer(r, shops)).toList();
     }
 
     public RepairDto accept(Long customerId, Long id, AcceptInput in) {
@@ -114,7 +114,7 @@ public class RepairService {
 
     @Transactional(readOnly = true)
     public List<RepairDto> jobsOf(Long tenantId) {
-        return repairs.findByShopIdOrderByCreatedAtDescIdDesc(tenantId).stream().map(r -> RepairDto.forShop(r, tenantId)).toList();
+        return repairs.findByShopIdAndHiddenFalseOrderByCreatedAtDescIdDesc(tenantId).stream().map(r -> RepairDto.forShop(r, tenantId)).toList();
     }
 
     /** Sends a quote, or replaces the shop's earlier one while the request is still open. */

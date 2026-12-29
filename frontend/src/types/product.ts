@@ -18,6 +18,8 @@ export interface ProductSummary {
   stock: number;
   district: string;
   status: ProductStatus;
+  /** Hidden from the marketplace by an admin. */
+  hidden: boolean;
   image: string | null;
   shopName: string;
   createdAt: string;
@@ -26,7 +28,7 @@ export interface ProductSummary {
 export interface ProductImage { id: number; url: string }
 export interface Spec { label: string; value: string }
 
-export interface ProductDetail extends Omit<ProductSummary, 'image' | 'shopName'> {
+export interface ProductDetail extends Omit<ProductSummary, 'image' | 'shopName' | 'hidden'> {
   brand: string | null;
   description: string;
   conditionNotes: string | null;

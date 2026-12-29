@@ -38,11 +38,11 @@ public final class ProductDtos {
     /** What a product card or table row needs. */
     public record ProductSummary(Long id, String name, ProductCategory category, long price, Long originalPrice,
                                  ConditionGrade condition, boolean refurbished, int stock, String district,
-                                 ProductStatus status, String image, String shopName, Instant createdAt) {
+                                 ProductStatus status, boolean hidden, String image, String shopName, Instant createdAt) {
 
         static ProductSummary from(Product p) {
             return new ProductSummary(p.getId(), p.getName(), p.getCategory(), p.getPrice(), p.getOriginalPrice(),
-                    p.getCondition(), p.isRefurbished(), p.getStock(), p.getDistrict(), p.getStatus(),
+                    p.getCondition(), p.isRefurbished(), p.getStock(), p.getDistrict(), p.getStatus(), p.isHidden(),
                     p.getImages().isEmpty() ? null : p.getImages().getFirst().getUrl(), p.getTenant().getName(),
                     p.getCreatedAt());
         }

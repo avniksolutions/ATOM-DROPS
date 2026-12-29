@@ -73,6 +73,10 @@ public class Product {
     @Column(nullable = false)
     private ProductStatus status = ProductStatus.DRAFT;
 
+    /** Set by an admin through the admin panel; never by the owner. */
+    @Column(nullable = false)
+    private boolean hidden;
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position, id")
     private List<ProductImage> images = new ArrayList<>();
