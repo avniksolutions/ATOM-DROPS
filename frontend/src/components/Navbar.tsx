@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ChevronDown, Globe, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, ShoppingCart, X } from 'lucide-react';
+import { ChevronDown, Globe, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, ShoppingCart, Wrench, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LanguageContext';
 import { useCart } from '../hooks/useCart';
@@ -87,6 +87,7 @@ export default function Navbar() {
               <>
                 <Link to={homePathFor(user)} onClick={() => setOpen(false)} className="btn-secondary !py-1.5"><LayoutDashboard size={15} /> {t('user.dashboard')}</Link>
                 {user.role === 'CUSTOMER' && <Link to="/orders" onClick={() => setOpen(false)} className="btn-secondary !py-1.5"><Package size={15} /> {t('ord.mine')}</Link>}
+                {user.role === 'CUSTOMER' && <Link to="/repairs" onClick={() => setOpen(false)} className="btn-secondary !py-1.5"><Wrench size={15} /> {t('rp.mine')}</Link>}
                 <button onClick={() => { setOpen(false); doLogout(); }} className="btn-secondary !py-1.5 !text-red-600"><LogOut size={15} /> {t('user.logout')}</button>
               </>
             ) : (
@@ -155,9 +156,14 @@ function UserMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
             <LayoutDashboard size={16} /> {t('user.dashboard')}
           </Link>
           {user.role === 'CUSTOMER' && (
-            <Link to="/orders" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-bg-soft">
-              <Package size={16} /> {t('ord.mine')}
-            </Link>
+            <>
+              <Link to="/orders" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-bg-soft">
+                <Package size={16} /> {t('ord.mine')}
+              </Link>
+              <Link to="/repairs" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-bg-soft">
+                <Wrench size={16} /> {t('rp.mine')}
+              </Link>
+            </>
           )}
           <button onClick={() => { setOpen(false); onLogout(); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
             <LogOut size={16} /> {t('user.logout')}

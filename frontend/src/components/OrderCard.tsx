@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Hourglass } from 'lucide-react';
 import { ProductThumb } from './ProductCard';
+import Steps from './Steps';
 import { useLang } from '../contexts/LanguageContext';
 import { formatTaka } from '../types/product';
 import { orderSteps, type Order, type OrderStatus } from '../types/order';
@@ -32,7 +33,7 @@ export default function OrderCard({ order: o, title, children }: { order: Order;
         <span className={`badge ${statusBadge[o.status]}`}>{t(`os.${o.status}`)}</span>
       </header>
 
-      {o.status !== 'CANCELLED' && <Steps status={o.status} />}
+      {o.status !== 'CANCELLED' && <Steps labels={orderSteps.map((s) => t(`os.${s}`))} current={orderSteps.findIndex((s) => s === o.status)} />}
 
       <ul className="divide-y divide-slate-100">
         {o.items.map((i, n) => (
@@ -62,20 +63,5 @@ export default function OrderCard({ order: o, title, children }: { order: Order;
         <div className="flex flex-wrap gap-2">{children}</div>
       </footer>
     </article>
-  );
-}
-
-function Steps({ status }: { status: OrderStatus }) {
-  const { t } = useLang();
-  const current = orderSteps.findIndex((s) => s === status);
-  return (
-    <ol className="grid grid-cols-4 gap-1.5">
-      {orderSteps.map((s, i) => (
-        <li key={s} aria-current={i === current ? 'step' : undefined}>
-          <span className={`block h-1.5 rounded-full ${i <= current ? 'gradient-accent' : 'bg-slate-100'}`} />
-          <span className={`mt-1 block text-[11px] sm:text-xs ${i <= current ? 'text-slate-700 font-medium' : 'text-slate-400'}`}>{t(`os.${s}`)}</span>
-        </li>
-      ))}
-    </ol>
   );
 }

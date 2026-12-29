@@ -27,7 +27,7 @@ export default function ProtectedRoute({ children, roles, requireActive = true }
   if (loading) return <FullPageSpinner />;
   if (!user) {
     const adminOnly = roles?.length === 1 && roles[0] === 'ADMIN';
-    return <Navigate to={adminOnly ? '/admin/login' : '/login'} replace state={{ from: location.pathname }} />;
+    return <Navigate to={adminOnly ? '/admin/login' : '/login'} replace state={{ from: location.pathname + location.search }} />;
   }
   if (roles && !roles.includes(user.role)) return <Navigate to={homePathFor(user)} replace />;
   if (requireActive && user.status !== 'ACTIVE') return <Navigate to="/account/status" replace />;

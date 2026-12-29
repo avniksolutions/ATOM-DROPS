@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BarChart3, Box, ChevronRight, MapPin, RefreshCw, Recycle, Search, Shield,
+  ArrowRight, BarChart3, Box, ChevronRight, RefreshCw, Recycle, Search, Shield,
   ShoppingBag, TrendingUp, Users, Wrench, Zap,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -8,7 +8,8 @@ import { useQuery } from '@tanstack/react-query';
 import { marketApi } from '../api/products';
 import { useLang } from '../contexts/LanguageContext';
 import type { TranslationKey } from '../i18n/translations';
-import { repairCategories } from '../data/sampleData';
+import { handles } from '../data/bangladesh';
+import { useRepairShops } from '../hooks/useRepairs';
 import ProductCard from '../components/ProductCard';
 import hero from '../assets/hero.png';
 
@@ -145,8 +146,15 @@ function Marketplace() {
   );
 }
 
+const repairCategories = [
+  { key: 'repair.smartphone', expertise: 'Smartphones', image: '/images/repairs/smartphone.jpg' },
+  { key: 'repair.laptop', expertise: 'Laptops & Computers', image: '/images/repairs/laptop.jpg' },
+  { key: 'repair.appliance', expertise: 'Home Appliances', image: '/images/repairs/appliance.jpg' },
+] as const;
+
 function RepairServices() {
   const { t } = useLang();
+  const shops = useRepairShops();
   const chips: TranslationKey[] = ['repair.smartphone', 'repair.laptop', 'repair.electronics', 'repair.appliance', 'repair.bike', 'repair.furniture'];
   return (
     <section className="bg-gradient-to-br from-[#F0F7FF] to-[#EAF2FF] py-16">
@@ -163,17 +171,16 @@ function RepairServices() {
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/repair-marketplace" className="btn-primary"><Search size={15} /> {t('repair.find')}</Link>
-            <Link to="/login" className="btn-secondary">{t('repair.request')}</Link>
+            <Link to="/repairs/new" className="btn-secondary">{t('repair.request')}</Link>
           </div>
         </div>
         <div className="space-y-4">
           {repairCategories.map((r) => (
-            <Link key={r.key} to="/repair-marketplace" className="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-4 card-hover">
+            <Link key={r.key} to={`/repair-marketplace?expertise=${encodeURIComponent(r.expertise)}`} className="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-4 card-hover">
               <img src={r.image} alt="" className="w-14 h-14 rounded-xl object-cover" />
               <div className="flex-1">
                 <h3 className="font-semibold text-slate-800">{t(r.key)}</h3>
-                <p className="text-xs text-slate-400 flex items-center gap-1"><MapPin size={11} />{r.count} {t('repair.available')}</p>
-                <p className="text-sm font-semibold text-blue-brand mt-0.5">{r.price}</p>
+                {shops.data && <p className="text-xs text-slate-500">{shops.data.filter((s) => handles(s.expertise, r.expertise)).length} {t('repair.available')}</p>}
               </div>
               <ChevronRight size={18} className="text-slate-300" />
             </Link>

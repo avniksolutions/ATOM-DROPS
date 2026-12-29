@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health", "/error").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/files/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/files/**", "/api/repair-shops").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/seller/**").hasRole("SELLER")
                 .requestMatchers("/api/repairer/**").hasRole("REPAIRER")
@@ -65,7 +65,7 @@ public class SecurityConfig {
         return (HttpServletRequest request) -> {
             String path = request.getRequestURI();
             if (path.startsWith("/api/auth/") && !path.equals("/api/auth/me")) return null;
-            if (path.startsWith("/api/products") || path.startsWith("/api/files/")) return null;
+            if (path.startsWith("/api/products") || path.startsWith("/api/files/") || path.equals("/api/repair-shops")) return null;
             return delegate.resolve(request);
         };
     }

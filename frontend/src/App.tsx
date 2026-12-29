@@ -22,7 +22,14 @@ import CartPage from './pages/customer/CartPage';
 import CheckoutPage from './pages/customer/CheckoutPage';
 import PaymentPage from './pages/customer/PaymentPage';
 import OrdersPage from './pages/customer/OrdersPage';
-import DashboardHomePage from './pages/dashboard/DashboardHomePage';
+import CustomerDashboardPage from './pages/customer/CustomerDashboardPage';
+import RepairRequestPage from './pages/customer/RepairRequestPage';
+import RepairsPage from './pages/customer/RepairsPage';
+import RepairShopsPage from './pages/RepairShopsPage';
+import RepairerLayout from './components/RepairerLayout';
+import RepairerDashboardPage from './pages/repairer/RepairerDashboardPage';
+import RepairRequestsPage from './pages/repairer/RepairRequestsPage';
+import RepairJobsPage from './pages/repairer/RepairJobsPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 
@@ -54,6 +61,10 @@ function SellerPage({ children }: { children: ReactNode }) {
   return <ProtectedRoute roles={['SELLER']}><SellerLayout>{children}</SellerLayout></ProtectedRoute>;
 }
 
+function RepairerPage({ children }: { children: ReactNode }) {
+  return <ProtectedRoute roles={['REPAIRER']}><RepairerLayout>{children}</RepairerLayout></ProtectedRoute>;
+}
+
 function CustomerPage({ children }: { children: ReactNode }) {
   return <ProtectedRoute roles={['CUSTOMER']}><PublicLayout>{children}</PublicLayout></ProtectedRoute>;
 }
@@ -70,12 +81,17 @@ export default function App() {
               <Route path="/marketplace" element={<PublicLayout><MarketplacePage /></PublicLayout>} />
               <Route path="/product/:id" element={<PublicLayout><ProductDetailPage /></PublicLayout>} />
 
+              <Route path="/repair-marketplace" element={<PublicLayout><RepairShopsPage /></PublicLayout>} />
+
               {/* Auth */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/account/status" element={<PublicLayout><AccountStatusPage /></PublicLayout>} />
 
               {/* Customer */}
+              <Route path="/dashboard/customer" element={<CustomerPage><CustomerDashboardPage /></CustomerPage>} />
+              <Route path="/repairs" element={<CustomerPage><RepairsPage /></CustomerPage>} />
+              <Route path="/repairs/new" element={<CustomerPage><RepairRequestPage /></CustomerPage>} />
               <Route path="/cart" element={<CustomerPage><CartPage /></CustomerPage>} />
               <Route path="/checkout" element={<CustomerPage><CheckoutPage /></CustomerPage>} />
               <Route path="/payment/:checkoutId" element={<CustomerPage><PaymentPage /></CustomerPage>} />
@@ -88,14 +104,10 @@ export default function App() {
               <Route path="/dashboard/seller/products/new" element={<SellerPage><ProductFormPage /></SellerPage>} />
               <Route path="/dashboard/seller/products/:id/edit" element={<SellerPage><ProductFormPage /></SellerPage>} />
 
-              {/* Role dashboards (full versions come in later phases) */}
-              {(['CUSTOMER', 'REPAIRER'] as const).map((role) => (
-                <Route
-                  key={role}
-                  path={`/dashboard/${role.toLowerCase()}`}
-                  element={<ProtectedRoute roles={[role]}><PublicLayout><DashboardHomePage /></PublicLayout></ProtectedRoute>}
-                />
-              ))}
+              {/* Repairer */}
+              <Route path="/dashboard/repairer" element={<RepairerPage><RepairerDashboardPage /></RepairerPage>} />
+              <Route path="/dashboard/repairer/requests" element={<RepairerPage><RepairRequestsPage /></RepairerPage>} />
+              <Route path="/dashboard/repairer/jobs" element={<RepairerPage><RepairJobsPage /></RepairerPage>} />
 
               {/* Admin portal: its own login path */}
               <Route path="/admin/login" element={<AdminLoginPage />} />

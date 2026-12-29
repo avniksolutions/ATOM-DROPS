@@ -11,3 +11,6 @@ export const districts = [
 export const repairExpertise = ['Smartphones', 'Laptops & Computers', 'Home Appliances', 'Electronics', 'Multiple categories'];
 
 export const PHONE_REGEX = /^01[3-9]\d{8}$/;
+
+/** Whether a shop with this expertise takes this kind of work. Shops of several categories take everything. */
+export const handles = (expertise: string | null, wanted: string) => !wanted || expertise === wanted || expertise === 'Multiple categories';
