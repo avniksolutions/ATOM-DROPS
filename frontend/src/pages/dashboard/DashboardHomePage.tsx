@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Construction, ShoppingBag, Store, Wrench } from 'lucide-react';
+import { orderApi } from '../../api/orders';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLang } from '../../contexts/LanguageContext';
+import { formatTaka } from '../../types/product';
 
 /** Temporary landing page for each role until the full dashboards are built. */
 export default function DashboardHomePage() {
@@ -47,14 +50,46 @@ export default function DashboardHomePage() {
             ))}
           </dl>
         </div>
-        <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-6 grid place-items-center text-center">
+        {user.role === 'CUSTOMER' ? <RecentOrders /> : <div className="bg-white rounded-2xl border border-dashed border-slate-200 p-6 grid place-items-center text-center">
           <div className="space-y-3">
             <Construction size={36} className="mx-auto text-blue-brand" />
             <p className="text-slate-500 text-sm max-w-xs">{t('dash.soon')}</p>
             <Link to="/marketplace" className="btn-secondary">{t('status.browse')}</Link>
           </div>
-        </div>
+        </div>}
       </div>
     </section>
+  );
+}
+
+function RecentOrders() {
+  const { t } = useLang();
+  const { data, isError } = useQuery({ queryKey: ['orders'], queryFn: orderApi.mine });
+  return (
+    <div className="bg-white rounded-2xl border border-slate-100 p-6">
+      <div className="flex items-center justify-between">
+        <h2 className="font-bold text-navy-brand">{t('ord.recent')}</h2>
+        <Link to="/orders" className="text-sm font-semibold text-blue-brand">{t('ord.viewAll')}</Link>
+      </div>
+      {isError && <p className="mt-4 text-sm text-red-600">{t('err.SERVER_ERROR')}</p>}
+      {data?.length === 0 && (
+        <div className="py-8 text-center space-y-4">
+          <p className="text-sm text-slate-500">{t('ord.empty')}</p>
+          <Link to="/marketplace" className="btn-secondary">{t('status.browse')}</Link>
+        </div>
+      )}
+      <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        {data?.slice(0, 5).map((o) => (
+          <li key={o.id} className="flex items-center gap-3 py-3">
+            <div className="flex-1 min-w-0">
+              <p className="font-medium text-slate-800">{o.number}</p>
+              <p className="text-xs text-slate-500 truncate">{o.items.map((i) => i.name).join(', ')}</p>
+            </div>
+            <span className="text-xs text-slate-600">{t(`os.${o.status}`)}</span>
+            <span className="font-bold text-blue-brand">{formatTaka(o.total)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

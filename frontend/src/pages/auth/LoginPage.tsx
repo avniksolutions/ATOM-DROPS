@@ -23,9 +23,11 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   if (loading) return <FullPageSpinner />;
-  if (user && !busy) return <Navigate to={homePathFor(user)} replace />;
+  // Both redirects below use this, so whichever runs first after login goes to the same page.
+  const nextPath = (u: User) => (from && u.status === 'ACTIVE' && u.role !== 'ADMIN' ? from : homePathFor(u));
+  if (user && !busy) return <Navigate to={nextPath(user)} replace />;
 
-  const go = (u: User) => navigate(from && u.status === 'ACTIVE' && u.role !== 'ADMIN' ? from : homePathFor(u), { replace: true });
+  const go = (u: User) => navigate(nextPath(u), { replace: true });
 
   const fail = (err: unknown) => {
     const { code, message } = errorInfo(err);

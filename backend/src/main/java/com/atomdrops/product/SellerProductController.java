@@ -1,7 +1,7 @@
 package com.atomdrops.product;
 
-import com.atomdrops.common.ApiException;
 import com.atomdrops.product.ProductDtos.*;
+import com.atomdrops.security.CurrentShop;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.List;
@@ -25,65 +25,59 @@ public class SellerProductController {
 
     @GetMapping("/dashboard")
     public SellerDashboard dashboard(@AuthenticationPrincipal Jwt jwt) {
-        return service.dashboard(tenant(jwt));
+        return service.dashboard(CurrentShop.id(jwt));
     }
 
     @GetMapping("/products")
     public List<ProductSummary> list(@AuthenticationPrincipal Jwt jwt) {
-        return service.list(tenant(jwt));
+        return service.list(CurrentShop.id(jwt));
     }
 
     @GetMapping("/products/{id}")
     public ProductDetail get(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return service.get(tenant(jwt), id);
+        return service.get(CurrentShop.id(jwt), id);
     }
 
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductDetail create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ProductRequest req) {
-        return service.create(tenant(jwt), req);
+        return service.create(CurrentShop.id(jwt), req);
     }
 
     @PutMapping("/products/{id}")
     public ProductDetail update(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @Valid @RequestBody ProductRequest req) {
-        return service.update(tenant(jwt), id, req);
+        return service.update(CurrentShop.id(jwt), id, req);
     }
 
     @PatchMapping("/products/{id}/status")
     public ProductDetail status(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @Valid @RequestBody StatusRequest req) {
-        return service.setStatus(tenant(jwt), id, req.status());
+        return service.setStatus(CurrentShop.id(jwt), id, req.status());
     }
 
     @PatchMapping("/products/{id}/stock")
     public ProductDetail stock(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @Valid @RequestBody StockRequest req) {
-        return service.setStock(tenant(jwt), id, req.stock());
+        return service.setStock(CurrentShop.id(jwt), id, req.stock());
     }
 
     @DeleteMapping("/products/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        service.delete(tenant(jwt), id);
+        service.delete(CurrentShop.id(jwt), id);
     }
 
     @PostMapping("/products/{id}/images")
     public ProductDetail addImage(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestParam MultipartFile file)
             throws IOException {
-        return service.addImage(tenant(jwt), id, file.getBytes());
+        return service.addImage(CurrentShop.id(jwt), id, file.getBytes());
     }
 
     @DeleteMapping("/products/{id}/images/{imageId}")
     public ProductDetail removeImage(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @PathVariable Long imageId) {
-        return service.removeImage(tenant(jwt), id, imageId);
+        return service.removeImage(CurrentShop.id(jwt), id, imageId);
     }
 
     @PostMapping("/products/{id}/images/{imageId}/cover")
     public ProductDetail cover(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @PathVariable Long imageId) {
-        return service.makeCover(tenant(jwt), id, imageId);
-    }
-
-    private static Long tenant(Jwt jwt) {
-        Long id = jwt.getClaim("tenant_id") instanceof Number n ? n.longValue() : null;
-        if (id == null) throw new ApiException(HttpStatus.FORBIDDEN, "NO_SHOP", "This account has no shop.");
-        return id;
+        return service.makeCover(CurrentShop.id(jwt), id, imageId);
     }
 }

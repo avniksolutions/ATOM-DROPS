@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeCheck, ChevronRight, MapPin, PackageX, ShieldCheck, ShoppingCart, Store } from 'lucide-react';
+import { BadgeCheck, ChevronRight, MapPin, PackageX, ShieldCheck, Store } from 'lucide-react';
+import AddToCart from '../components/AddToCart';
 import ProductCard, { ConditionBadge, ProductThumb } from '../components/ProductCard';
 import { FullPageSpinner } from '../components/ProtectedRoute';
 import { marketApi } from '../api/products';
@@ -114,10 +115,7 @@ function Info({ product: p }: { product: ProductDetail }) {
         {p.conditionNotes && <p className="mt-2 text-slate-700 break-words"><span className="font-semibold">{t('pd.sellerNote')}:</span> {p.conditionNotes}</p>}
       </div>
 
-      <div>
-        <button disabled className="btn-primary w-full justify-center h-12 disabled:opacity-50 cursor-not-allowed"><ShoppingCart size={17} /> {t('pd.addToCart')}</button>
-        <p className="mt-1.5 text-xs text-slate-500 text-center">{t('pd.cartSoon')}</p>
-      </div>
+      <AddToCart key={p.id} productId={p.id} stock={p.stock} />
 
       <div className="flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4">
         <span className="w-11 h-11 rounded-xl gradient-primary text-white grid place-items-center shrink-0"><Store size={20} /></span>

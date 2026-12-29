@@ -17,6 +17,11 @@ import ProductDetailPage from './pages/ProductDetailPage';
 import SellerDashboardPage from './pages/seller/SellerDashboardPage';
 import SellerProductsPage from './pages/seller/SellerProductsPage';
 import ProductFormPage from './pages/seller/ProductFormPage';
+import SellerOrdersPage from './pages/seller/SellerOrdersPage';
+import CartPage from './pages/customer/CartPage';
+import CheckoutPage from './pages/customer/CheckoutPage';
+import PaymentPage from './pages/customer/PaymentPage';
+import OrdersPage from './pages/customer/OrdersPage';
 import DashboardHomePage from './pages/dashboard/DashboardHomePage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
@@ -49,6 +54,10 @@ function SellerPage({ children }: { children: ReactNode }) {
   return <ProtectedRoute roles={['SELLER']}><SellerLayout>{children}</SellerLayout></ProtectedRoute>;
 }
 
+function CustomerPage({ children }: { children: ReactNode }) {
+  return <ProtectedRoute roles={['CUSTOMER']}><PublicLayout>{children}</PublicLayout></ProtectedRoute>;
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -66,7 +75,14 @@ export default function App() {
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/account/status" element={<PublicLayout><AccountStatusPage /></PublicLayout>} />
 
+              {/* Customer */}
+              <Route path="/cart" element={<CustomerPage><CartPage /></CustomerPage>} />
+              <Route path="/checkout" element={<CustomerPage><CheckoutPage /></CustomerPage>} />
+              <Route path="/payment/:checkoutId" element={<CustomerPage><PaymentPage /></CustomerPage>} />
+              <Route path="/orders" element={<CustomerPage><OrdersPage /></CustomerPage>} />
+
               {/* Seller */}
+              <Route path="/dashboard/seller/orders" element={<SellerPage><SellerOrdersPage /></SellerPage>} />
               <Route path="/dashboard/seller" element={<SellerPage><SellerDashboardPage /></SellerPage>} />
               <Route path="/dashboard/seller/products" element={<SellerPage><SellerProductsPage /></SellerPage>} />
               <Route path="/dashboard/seller/products/new" element={<SellerPage><ProductFormPage /></SellerPage>} />

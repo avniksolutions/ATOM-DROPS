@@ -11,10 +11,13 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -67,11 +70,18 @@ public class MarketplaceService {
     }
 
     /** A sold-out product keeps its page (shared links still work) but is left out of search results. */
-    private Product visible(Long id) {
+    public Product visible(Long id) {
         Specification<Product> spec = (root, query, cb) ->
                 cb.and(cb.equal(root.get("id"), id), published(root, query, cb));
         return products.findOne(spec)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PRODUCT_NOT_FOUND", "Product not found."));
+    }
+
+    /** Which of these products are still published by an active shop. Stock is not checked here. */
+    public Set<Long> onSale(Collection<Long> ids) {
+        if (ids.isEmpty()) return Set.of();
+        Specification<Product> spec = (root, query, cb) -> cb.and(root.get("id").in(ids), published(root, query, cb));
+        return products.findAll(spec).stream().map(Product::getId).collect(Collectors.toSet());
     }
 
     private static Specification<Product> matching(Filter f, Long excludeId) {

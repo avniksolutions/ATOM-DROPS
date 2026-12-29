@@ -7,11 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "products")
+@DynamicUpdate // write only changed columns, so editing a product never undoes a stock change made by an order
 @Getter
 @Setter
 public class Product {

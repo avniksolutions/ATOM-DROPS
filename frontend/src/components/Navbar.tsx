@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ChevronDown, Globe, LayoutDashboard, LogOut, Menu, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, Globe, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, ShoppingCart, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LanguageContext';
+import { useCart } from '../hooks/useCart';
 import { homePathFor, type User } from '../types/auth';
 import Logo from './Logo';
 
@@ -53,6 +54,7 @@ export default function Navbar() {
 
         <div className="hidden lg:flex items-center gap-2">
           {LangButton}
+          <CartLink />
           {user ? (
             <UserMenu user={user} onLogout={doLogout} />
           ) : (
@@ -66,7 +68,8 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <button className="lg:hidden ml-auto p-2 rounded-lg hover:bg-slate-100" onClick={() => setOpen(!open)} aria-label="Menu">
+        <div className="lg:hidden ml-auto"><CartLink /></div>
+        <button className="lg:hidden p-2 rounded-lg hover:bg-slate-100" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
@@ -83,6 +86,7 @@ export default function Navbar() {
             {user ? (
               <>
                 <Link to={homePathFor(user)} onClick={() => setOpen(false)} className="btn-secondary !py-1.5"><LayoutDashboard size={15} /> {t('user.dashboard')}</Link>
+                {user.role === 'CUSTOMER' && <Link to="/orders" onClick={() => setOpen(false)} className="btn-secondary !py-1.5"><Package size={15} /> {t('ord.mine')}</Link>}
                 <button onClick={() => { setOpen(false); doLogout(); }} className="btn-secondary !py-1.5 !text-red-600"><LogOut size={15} /> {t('user.logout')}</button>
               </>
             ) : (
@@ -95,6 +99,20 @@ export default function Navbar() {
         </div>
       )}
     </header>
+  );
+}
+
+/** Hidden for sellers, repairers and admins: only customers can order. */
+function CartLink() {
+  const { t } = useLang();
+  const { user } = useAuth();
+  const count = useCart().data?.count ?? 0;
+  if (user && user.role !== 'CUSTOMER') return null;
+  return (
+    <Link to="/cart" className="relative w-9 h-9 rounded-lg grid place-items-center text-slate-600 hover:text-blue-brand hover:bg-bg-soft" aria-label={`${t('cart.title')} (${count})`} title={t('cart.title')}>
+      <ShoppingCart size={19} />
+      {count > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[11px] font-bold grid place-items-center">{count}</span>}
+    </Link>
   );
 }
 
@@ -136,6 +154,11 @@ function UserMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
           <Link to={homePathFor(user)} onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-bg-soft">
             <LayoutDashboard size={16} /> {t('user.dashboard')}
           </Link>
+          {user.role === 'CUSTOMER' && (
+            <Link to="/orders" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:bg-bg-soft">
+              <Package size={16} /> {t('ord.mine')}
+            </Link>
+          )}
           <button onClick={() => { setOpen(false); onLogout(); }} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
             <LogOut size={16} /> {t('user.logout')}
           </button>
